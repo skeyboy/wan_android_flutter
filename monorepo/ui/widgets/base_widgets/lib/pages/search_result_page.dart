@@ -1,49 +1,53 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:base_widgets/article_item_layout.dart';
+import 'package:base/routes/route_info.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:get/get.dart';
-import 'package:network/api.dart';
-import 'package:network/bean/AppResponse.dart';
+import 'package:network/app_services.dart';
+import 'package:network/bean/app_response.dart';
 import 'package:network/bean/article_data_entity.dart';
-import 'package:network/request_util.dart';
-import 'package:base_widgets/article_item_layout.dart';
-import 'package:base/routes/routes.dart';
+import 'package:provider/provider.dart';
 
 class SearchResultPage extends StatefulWidget {
-  const SearchResultPage({super.key});
+  const SearchResultPage({super.key, required this.keyword});
+
+  final String keyword;
 
   @override
-  State createState() => _SearchResultPageState();
+  State<SearchResultPage> createState() => _SearchResultPageState();
 }
 
 class _SearchResultPageState extends State<SearchResultPage> {
-  int _currentIndex = 0;
+  late final AppServices _services;
 
+  int _currentIndex = 0;
   List<ArticleItemEntity> data = [];
 
   final EasyRefreshController _refreshController = EasyRefreshController(
-      controlFinishLoad: true, controlFinishRefresh: true);
+    controlFinishLoad: true,
+    controlFinishRefresh: true,
+  );
 
   @override
   void initState() {
     super.initState();
+    _services = context.read<AppServices>();
     _searchRequest();
   }
 
-  Map<String, String?> get parameters => Get.parameters;
-
-  String get keyword => parameters["keyword"] ?? "";
-
-  _searchRequest() async {
-    AppResponse<ArticleDataEntity> res = await HttpGo.instance.post(
-        "${Api.searchForKeyword}$_currentIndex/json",
-        data: {"k": keyword});
+  Future<void> _searchRequest() async {
+    final AppResponse<ArticleDataEntity> response = await _services.repository
+        .searchArticles(_currentIndex, widget.keyword);
+    if (!mounted) {
+      return;
+    }
     if (_currentIndex == 0) {
       data.clear();
     }
-    if (res.isSuccessful) {
+    if (response.isSuccessful) {
       setState(() {
-        data.addAll(res.data!.datas);
+        data.addAll(response.data?.datas ?? []);
       });
     }
     _refreshController.finishRefresh();
@@ -55,7 +59,7 @@ class _SearchResultPageState extends State<SearchResultPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          keyword,
+          widget.keyword,
           style: const TextStyle(color: Colors.white),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -66,15 +70,17 @@ class _SearchResultPageState extends State<SearchResultPage> {
         childBuilder: (context, physics) {
           return ListView.builder(
             itemBuilder: (context, index) {
+              final article = data[index];
               return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () =>
-                      Routes.detailPage(data[index].link, data[index].title),
-                  child: ArticleItemLayout(
-                      itemEntity: data[index],
-                      onCollectTap: () {
-                        _onCollectClick(data[index]);
-                      }));
+                behavior: HitTestBehavior.opaque,
+                onTap: () => context.pushRoute(
+                  DetailRoute(link: article.link, title: article.title),
+                ),
+                child: ArticleItemLayout(
+                  itemEntity: article,
+                  onCollectTap: () => _onCollectClick(article),
+                ),
+              );
             },
             physics: physics,
             itemCount: data.length,
@@ -92,19 +98,21 @@ class _SearchResultPageState extends State<SearchResultPage> {
     );
   }
 
-  _onCollectClick(ArticleItemEntity itemEntity) async {
-    bool collected = itemEntity.collect;
-    AppResponse<dynamic> res = await (collected
-        ? HttpGo.instance.post("${Api.uncollectArticel}${itemEntity.id}/json")
-        : HttpGo.instance.post("${Api.collectArticle}${itemEntity.id}/json"));
+  Future<void> _onCollectClick(ArticleItemEntity itemEntity) async {
+    final collected = itemEntity.collect;
+    final response = await (collected
+        ? _services.repository.uncollectArticle(itemEntity.id)
+        : _services.repository.collectArticle(itemEntity.id));
 
-    if (res.isSuccessful) {
+    if (response.isSuccessful) {
       Fluttertoast.showToast(msg: collected ? "取消收藏！" : "收藏成功！");
-      itemEntity.collect = !itemEntity.collect;
+      itemEntity.collect = !collected;
     } else {
       Fluttertoast.showToast(
-          msg: (collected ? "取消失败 -- " : "收藏失败 -- ") +
-              (res.errorMsg ?? res.errorCode.toString()));
+        msg:
+            (collected ? "取消失败 -- " : "收藏失败 -- ") +
+            (response.errorMsg ?? response.errorCode.toString()),
+      );
     }
   }
 }

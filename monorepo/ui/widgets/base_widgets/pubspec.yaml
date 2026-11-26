@@ -1,10 +1,10 @@
 name: base_widgets
-description: "A new Flutter package project."
-version: 0.0.1
-homepage:
+description: "Shared widgets and secondary feature pages."
+publish_to: 'none'
+resolution: workspace
 
 environment:
-  sdk: ^3.5.3
+  sdk: ^3.8.0
   flutter: ">=1.17.0"
 
 dependencies:
@@ -12,8 +12,10 @@ dependencies:
     sdk: flutter
   flutter_html: ^3.0.0-beta.2
 
-  fluttertoast: ^8.2.8
+  fluttertoast: ^9.1.0
   get: ^4.6.6
+  auto_route: 11.1.0
+  provider: ^6.1.2
   network:
     path: ../../../network
   
@@ -22,7 +24,7 @@ dependencies:
 
   easy_refresh: ^3.4.0
   webview_flutter: ^4.9.0
-  mmkv: ^1.3.9
+  mmkv: ^2.4.3
   
 dev_dependencies:
   flutter_test:
@@ -34,6 +36,12 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/ic_default_avatar.png
+    - assets/images/ic_finish.png
+    - assets/images/icon_collect.png
+    - assets/images/icon_uncollect.png
 
   # To add assets to your package, add an assets section, like this:
   # assets:

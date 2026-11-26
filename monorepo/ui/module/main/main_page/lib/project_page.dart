@@ -1,13 +1,13 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:base/base/base_page.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:base/base/base_page.dart';
-import 'package:network/api.dart';
-import 'package:network/bean/AppResponse.dart';
+import 'package:base/routes/route_info.dart';
+import 'package:network/app_services.dart';
 import 'package:network/bean/project_category_entity.dart';
 import 'package:network/bean/project_list_data_entity.dart';
-import 'package:network/request_util.dart';
-import 'package:base/routes/routes.dart';
+import 'package:provider/provider.dart';
 
 class ProjectPage extends StatefulWidget {
   const ProjectPage({super.key});
@@ -25,17 +25,25 @@ class _ProjectPageState extends State<ProjectPage>
 
   TabController? tabController;
 
+  late final AppServices _services;
+
   @override
   void initState() {
     super.initState();
-    HttpGo.instance
-        .get<List<ProjectCategoryEntity>>(Api.projectCategory)
-        .then((res) {
-      if (res.isSuccessful) {
-        _tabs = res.data!;
-      }
-      setState(() {});
-    });
+    _services = context.read<AppServices>();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    final response = await _services.repository.projectCategories();
+    if (!mounted) {
+      return;
+    }
+    if (response.isSuccessful) {
+      setState(() {
+        _tabs = response.data ?? [];
+      });
+    }
   }
 
   @override
@@ -44,7 +52,10 @@ class _ProjectPageState extends State<ProjectPage>
 
     if (_tabs.isEmpty) {
       return const Center(
-          widthFactor: 1, heightFactor: 1, child: CircularProgressIndicator());
+        widthFactor: 1,
+        heightFactor: 1,
+        child: CircularProgressIndicator(),
+      );
     }
 
     tabController ??= TabController(length: _tabs.length, vsync: this);
@@ -61,10 +72,11 @@ class _ProjectPageState extends State<ProjectPage>
         ),
       ),
       body: TabBarView(
-          controller: tabController,
-          children: _tabs.map((e) {
-            return ProjectListPage(e.id);
-          }).toList()),
+        controller: tabController,
+        children: _tabs.map((e) {
+          return ProjectListPage(e.id);
+        }).toList(),
+      ),
     );
   }
 
@@ -88,33 +100,42 @@ class _ProjectListPageState extends State<ProjectListPage>
 
   final int cid;
 
+  late final AppServices _services;
+
   int _currentPageIndex = 1;
 
   List<ProjectListDataItemEntity> data = [];
 
   final EasyRefreshController _refreshController = EasyRefreshController(
-      controlFinishRefresh: true, controlFinishLoad: true);
+    controlFinishRefresh: true,
+    controlFinishLoad: true,
+  );
 
   @override
   void initState() {
     super.initState();
+    _services = context.read<AppServices>();
     _getProjectListData();
   }
 
-  _getProjectListData() async {
-    AppResponse<ProjectListDataEntity> res = await HttpGo.instance.get(
-        "${Api.projectList}$_currentPageIndex/json",
-        queryParams: {"cid": cid});
+  Future<void> _getProjectListData() async {
+    final response = await _services.repository.projectArticles(
+      _currentPageIndex,
+      cid,
+    );
 
+    if (!mounted) {
+      return;
+    }
     if (_currentPageIndex == 1) {
       data.clear();
       _refreshController.finishRefresh();
     } else {
       _refreshController.finishLoad();
     }
-    if (res.isSuccessful) {
+    if (response.isSuccessful) {
       setState(() {
-        data.addAll(res.data!.datas);
+        data.addAll(response.data?.datas ?? []);
       });
     }
   }
@@ -133,25 +154,32 @@ class _ProjectListPageState extends State<ProjectListPage>
       },
       childBuilder: (context, physics) {
         return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: GridView.builder(
-              clipBehavior: Clip.none,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                    onTap: () {
-                      Routes.detailPage(data[index].link, data[index].title);
-                    },
-                    child: _generateItem(context, index));
-              },
-              physics: physics,
-              itemCount: data.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-                crossAxisCount: 2,
-                childAspectRatio: 0.45,
-              ),
-            ));
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: GridView.builder(
+            clipBehavior: Clip.none,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  context.pushRoute(
+                    DetailRoute(
+                      link: data[index].link,
+                      title: data[index].title,
+                    ),
+                  );
+                },
+                child: _generateItem(context, index),
+              );
+            },
+            physics: physics,
+            itemCount: data.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              crossAxisCount: 2,
+              childAspectRatio: 0.45,
+            ),
+          ),
+        );
       },
     );
   }
@@ -159,48 +187,54 @@ class _ProjectListPageState extends State<ProjectListPage>
   Widget _generateItem(BuildContext context, int index) {
     var entity = data[index];
     return SizedBox(
-        width: double.infinity,
-        child: Card(
-            surfaceTintColor: Colors.white,
-            color: Colors.white,
-            elevation: 4,
-            clipBehavior: Clip.hardEdge,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                children: [
-                  Expanded(
-                      child: ClipRRect(
-                          borderRadius:
-                              const BorderRadius.all(Radius.circular(8)),
-                          child: SizedBox.expand(
-                            child: Image.network(
-                              entity.envelopePic,
-                              fit: BoxFit.cover,
-                            ),
-                          ))),
-                  Container(
-                      padding: const EdgeInsets.only(top: 8),
-                      height: 46,
-                      child:
-                          Html(data: entity.title, shrinkWrap: false, style: {
-                        "html": Style(
-                            margin: Margins.zero,
-                            maxLines: 2,
-                            textOverflow: TextOverflow.ellipsis,
-                            fontSize: FontSize(12),
-                            padding: HtmlPaddings.zero,
-                            alignment: Alignment.topLeft),
-                        "body": Style(
-                            margin: Margins.zero,
-                            maxLines: 2,
-                            textOverflow: TextOverflow.ellipsis,
-                            fontSize: FontSize(12),
-                            padding: HtmlPaddings.zero,
-                            alignment: Alignment.topLeft)
-                      }))
-                ],
+      width: double.infinity,
+      child: Card(
+        surfaceTintColor: Colors.white,
+        color: Colors.white,
+        elevation: 4,
+        clipBehavior: Clip.hardEdge,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
+                  child: SizedBox.expand(
+                    child: Image.network(entity.envelopePic, fit: BoxFit.cover),
+                  ),
+                ),
               ),
-            )));
+              Container(
+                padding: const EdgeInsets.only(top: 8),
+                height: 46,
+                child: Html(
+                  data: entity.title,
+                  shrinkWrap: false,
+                  style: {
+                    "html": Style(
+                      margin: Margins.zero,
+                      maxLines: 2,
+                      textOverflow: TextOverflow.ellipsis,
+                      fontSize: FontSize(12),
+                      padding: HtmlPaddings.zero,
+                      alignment: Alignment.topLeft,
+                    ),
+                    "body": Style(
+                      margin: Margins.zero,
+                      maxLines: 2,
+                      textOverflow: TextOverflow.ellipsis,
+                      fontSize: FontSize(12),
+                      padding: HtmlPaddings.zero,
+                      alignment: Alignment.topLeft,
+                    ),
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

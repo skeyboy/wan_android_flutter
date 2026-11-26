@@ -1,9 +1,10 @@
-import 'package:base/routes/routes.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:main_page/home_page.dart';
 import 'package:main_page/mine_page.dart';
 import 'package:main_page/plaza_page.dart';
 import 'package:main_page/project_page.dart';
+import 'package:base/routes/route_info.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -24,14 +25,14 @@ class _MainPageState extends State<MainPage> {
     const Icon(Icons.home),
     const Icon(Icons.ac_unit),
     const Icon(Icons.animation),
-    const Icon(Icons.verified_user_rounded)
+    const Icon(Icons.verified_user_rounded),
   ];
 
   final List<Widget> _pages = [
     const HomePage(),
     const ProjectPage(),
     const PlazaPage(),
-    const MinePage()
+    const MinePage(),
   ];
 
   @override
@@ -45,7 +46,7 @@ class _MainPageState extends State<MainPage> {
             icon: const Icon(Icons.search, color: Colors.white),
             tooltip: '搜索',
             onPressed: () {
-              Routes.searchPage();
+              context.pushRoute(const SearchRoute());
             },
           ),
         ],
@@ -75,7 +76,9 @@ class _MainPageState extends State<MainPage> {
   List<BottomNavigationBarItem> _generateBottomNavList() {
     return List.generate(_titles.length, (index) {
       return BottomNavigationBarItem(
-          icon: _navIcons[index], label: _titles[index]);
+        icon: _navIcons[index],
+        label: _titles[index],
+      );
     });
   }
 

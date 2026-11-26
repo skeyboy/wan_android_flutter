@@ -1,97 +1,56 @@
-import 'package:dio/dio.dart';
-import 'package:network/bean/AppResponse.dart';
-import 'package:network/bean/article_data_entity.dart';
-import 'package:network/request_util.dart';
-
+/// WanAndroid endpoint constants.
 class Api {
   /// 首页文章
-  static const String homePageArticle = "article/list/";
+  static const String homePageArticle = 'article/list/';
 
   /// 置顶文章
-  static const String topArticle = "article/top/json";
+  static const String topArticle = 'article/top/json';
 
-  /// 获取banner
-  static const String banner = "banner/json";
+  /// 获取 banner
+  static const String banner = 'banner/json';
 
   /// 登录
-  static const String login = "user/login";
+  static const String login = 'user/login';
 
   /// 注册
-  static const String register = "user/register";
+  static const String register = 'user/register';
 
   /// 退出登录
-  static const String logout = "user/logout/json";
+  static const String logout = 'user/logout/json';
 
   /// 项目分类
-  static const String projectCategory = "project/tree/json";
+  static const String projectCategory = 'project/tree/json';
 
   /// 项目列表
-  static const String projectList = "project/list/";
+  static const String projectList = 'project/list/';
 
   /// 搜索
-  static const String searchForKeyword = "article/query/";
+  static const String searchForKeyword = 'article/query/';
 
   /// 广场页列表
-  static const String plazaArticleList = "user_article/list/";
+  static const String plazaArticleList = 'user_article/list/';
 
   /// 点击收藏
-  static const String collectArticle = "lg/collect/";
+  static const String collectArticle = 'lg/collect/';
 
   /// 取消收藏
-  static const String uncollectArticel = "lg/uncollect_originId/";
+  static const String uncollectArticel = 'lg/uncollect_originId/';
 
   /// 获取搜索热词
-  static const String hotKeywords = "hotkey/json";
+  static const String hotKeywords = 'hotkey/json';
 
   /// 获取收藏文章列表
-  static const String collectList = "lg/collect/list/";
+  static const String collectList = 'lg/collect/list/';
 
   /// 收藏网站列表
-  static const String collectWebaddressList = "lg/collect/usertools/json";
+  static const String collectWebaddressList = 'lg/collect/usertools/json';
 
   /// 我的分享
-  static const String sharedList = "user/lg/private_articles/";
+  static const String sharedList = 'user/lg/private_articles/';
 
-  /// 分享文章 post
-  static const String shareArticle = "lg/user_article/add/json";
+  /// 分享文章
+  static const String shareArticle = 'lg/user_article/add/json';
 
-  /// todoList
-  static const String todoList = "lg/todo/v2/list/";
-}
-
-extension ApiPath on Api {
-  Future<AppResponse<ArticleDataEntity>> fetchHomePageArticle(int pageIndex) {
-    return get<ArticleDataEntity>("${Api.homePageArticle}$pageIndex/json");
-  }
-
-  static Future<AppResponse<T>> get<T>(String url,
-      {Object? data,
-      Map<String, dynamic>? queryParams,
-      CancelToken? cancelToken,
-      Options? options,
-      ProgressCallback? progressCallback,
-      ProgressCallback? receiveCallback}) async {
-    return await HttpGo.instance.get<T>(url,
-        data: data,
-        queryParams: queryParams,
-        cancelToken: cancelToken,
-        progressCallback: progressCallback,
-        receiveCallback: receiveCallback);
-  }
-
-  static Future<AppResponse<T>> _post<T>(String url,
-      {Object? data,
-      Map<String, dynamic>? queryParams,
-      CancelToken? cancelToken,
-      Options? options,
-      ProgressCallback? progressCallback,
-      ProgressCallback? receiveCallback}) async {
-    return await HttpGo.instance.post(url,
-        data: data,
-        queryParams: queryParams,
-        cancelToken: cancelToken,
-        options: options,
-        progressCallback: progressCallback,
-        receiveCallback: receiveCallback);
-  }
+  /// 待办事项
+  static const String todoList = 'lg/todo/v2/list/';
 }

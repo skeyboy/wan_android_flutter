@@ -1,10 +1,10 @@
 name: main_page
-description: "A new Flutter package project."
-version: 0.0.1
-homepage:
+description: "Main navigation and primary feature pages."
+publish_to: 'none'
+resolution: workspace
 
 environment:
-  sdk: ^3.5.3
+  sdk: ^3.8.0
   flutter: ">=1.17.0"
 
 dependencies:
@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
   carousel_slider: ^5.0.0
   easy_refresh: ^3.4.0
-  get: ^4.6.6
+  auto_route: 11.1.0
   base_widgets:
     path: ../../../widgets/base_widgets/
   base:
@@ -21,7 +21,7 @@ dependencies:
     path: ../../../../network/
 
     
-  fluttertoast: ^8.2.8
+  fluttertoast: ^9.1.0
   provider: ^6.1.2
   flutter_html: ^3.0.0-beta.2
 
@@ -36,11 +36,6 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
-  assets:
-    - assets/images/icon_collect.png
-    - assets/images/icon_uncollect.png
-    - assets/images/ic_default_avatar.png
-    - assets/images/ic_finish.png
 
   # To add assets to your package, add an assets section, like this:
   # assets:

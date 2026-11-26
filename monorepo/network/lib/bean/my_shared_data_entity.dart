@@ -1,69 +1,130 @@
-import 'package:network/generated/json/base/json_field.dart';
-import 'package:network/generated/json/my_shared_data_entity.g.dart';
 import 'dart:convert';
 
+import 'package:json_annotation/json_annotation.dart';
 import 'package:network/bean/article_data_entity.dart';
-export 'package:network/generated/json/my_shared_data_entity.g.dart';
+import 'package:network/bean/json_converters.dart';
+
+part 'my_shared_data_entity.g.dart';
 
 @JsonSerializable()
 class MySharedDataEntity {
-  late MySharedDataCoinInfo coinInfo;
-  late MySharedDataShareArticles shareArticles;
+  @JsonKey(defaultValue: MySharedDataCoinInfo.new)
+  MySharedDataCoinInfo coinInfo = MySharedDataCoinInfo();
+  @JsonKey(defaultValue: MySharedDataShareArticles.new)
+  MySharedDataShareArticles shareArticles = MySharedDataShareArticles();
 
   MySharedDataEntity();
 
   factory MySharedDataEntity.fromJson(Map<String, dynamic> json) =>
-      $MySharedDataEntityFromJson(json);
+      _$MySharedDataEntityFromJson(json);
 
-  Map<String, dynamic> toJson() => $MySharedDataEntityToJson(this);
+  Map<String, dynamic> toJson() => _$MySharedDataEntityToJson(this);
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 }
 
 @JsonSerializable()
 class MySharedDataCoinInfo {
-  late int coinCount;
-  late int level;
-  late String nickname;
-  late String rank;
-  late int userId;
-  late String username;
+  @IntConverter()
+  int coinCount = 0;
+  @IntConverter()
+  int level = 0;
+  @JsonKey(defaultValue: '')
+  String nickname = '';
+  @JsonKey(defaultValue: '')
+  String rank = '';
+  @IntConverter()
+  int userId = 0;
+  @JsonKey(defaultValue: '')
+  String username = '';
 
   MySharedDataCoinInfo();
 
   factory MySharedDataCoinInfo.fromJson(Map<String, dynamic> json) =>
-      $MySharedDataCoinInfoFromJson(json);
+      _$MySharedDataCoinInfoFromJson(json);
 
-  Map<String, dynamic> toJson() => $MySharedDataCoinInfoToJson(this);
+  Map<String, dynamic> toJson() => _$MySharedDataCoinInfoToJson(this);
 
   @override
-  String toString() {
-    return jsonEncode(this);
-  }
+  String toString() => jsonEncode(this);
 }
 
 @JsonSerializable()
 class MySharedDataShareArticles {
-  late int curPage;
-  late List<ArticleItemEntity> datas;
-  late int offset;
-  late bool over;
-  late int pageCount;
-  late int size;
-  late int total;
+  @IntConverter()
+  int curPage = 0;
+  @JsonKey(defaultValue: <ArticleItemEntity>[])
+  List<ArticleItemEntity> datas = <ArticleItemEntity>[];
+  @IntConverter()
+  int offset = 0;
+  @BoolConverter()
+  bool over = false;
+  @IntConverter()
+  int pageCount = 0;
+  @IntConverter()
+  int size = 0;
+  @IntConverter()
+  int total = 0;
 
   MySharedDataShareArticles();
 
   factory MySharedDataShareArticles.fromJson(Map<String, dynamic> json) =>
-      $MySharedDataShareArticlesFromJson(json);
+      _$MySharedDataShareArticlesFromJson(json);
 
-  Map<String, dynamic> toJson() => $MySharedDataShareArticlesToJson(this);
+  Map<String, dynamic> toJson() => _$MySharedDataShareArticlesToJson(this);
 
   @override
-  String toString() {
-    return jsonEncode(this);
+  String toString() => jsonEncode(this);
+}
+
+extension MySharedDataEntityExtension on MySharedDataEntity {
+  MySharedDataEntity copyWith({
+    MySharedDataCoinInfo? coinInfo,
+    MySharedDataShareArticles? shareArticles,
+  }) {
+    return MySharedDataEntity()
+      ..coinInfo = coinInfo ?? this.coinInfo
+      ..shareArticles = shareArticles ?? this.shareArticles;
+  }
+}
+
+extension MySharedDataCoinInfoExtension on MySharedDataCoinInfo {
+  MySharedDataCoinInfo copyWith({
+    int? coinCount,
+    int? level,
+    String? nickname,
+    String? rank,
+    int? userId,
+    String? username,
+  }) {
+    return MySharedDataCoinInfo()
+      ..coinCount = coinCount ?? this.coinCount
+      ..level = level ?? this.level
+      ..nickname = nickname ?? this.nickname
+      ..rank = rank ?? this.rank
+      ..userId = userId ?? this.userId
+      ..username = username ?? this.username;
+  }
+}
+
+extension MySharedDataShareArticlesExtension on MySharedDataShareArticles {
+  MySharedDataShareArticles copyWith({
+    int? curPage,
+    List<ArticleItemEntity>? datas,
+    int? offset,
+    bool? over,
+    int? pageCount,
+    int? size,
+    int? total,
+  }) {
+    return MySharedDataShareArticles()
+      ..curPage = curPage ?? this.curPage
+      ..datas = datas ?? this.datas
+      ..offset = offset ?? this.offset
+      ..over = over ?? this.over
+      ..pageCount = pageCount ?? this.pageCount
+      ..size = size ?? this.size
+      ..total = total ?? this.total;
   }
 }
